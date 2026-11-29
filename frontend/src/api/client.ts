@@ -17,6 +17,7 @@ import type {
   PolicyCheckResult,
   PolicyInput,
   Readiness,
+  RuntimeList,
   RegistryTool,
   RunDetail,
   RunSummary,
@@ -96,7 +97,7 @@ export const api = {
     if (e.status === 503 && e.detail) return e.detail as Readiness;
     throw e;
   }),
-  runtimes: () => request<{ items: string[] }>("runtimes"),
+  runtimes: () => request<RuntimeList>("runtimes"),
 
   listAgents: (params: { status?: string; limit?: number; offset?: number } = {}) =>
     request<Page<Agent>>(`agents${qs({ limit: 200, ...params })}`),

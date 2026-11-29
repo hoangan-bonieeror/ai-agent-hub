@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +18,14 @@ class Settings(BaseSettings):
 
     # Secrets stay in the environment, never in agent config rows (plan section 5).
     openai_api_key: SecretStr | None = None
+    # Google Gemini (runtime "gemini"). GOOGLE_API_KEY is accepted too.
+    gemini_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("GEMINI_API_KEY", "GOOGLE_API_KEY")
+    )
+    # Model for Gemini agents that leave "model" empty, and the dashboard's default.
+    gemini_default_model: str = "gemini-3.8-flash"
+    # Gemini's OpenAI-compatible endpoint; change only for a proxy or gateway.
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
 
     # Default execution limits (plan section 11); agents can override per config.
     default_task_timeout_seconds: int = 120

@@ -199,6 +199,17 @@ export interface HubEvent {
   error?: string | null;
 }
 
+export interface RuntimeInfo {
+  name: string;
+  default_model: string | null;
+  suggested_models: string[];
+}
+
+export interface RuntimeList {
+  items: string[];
+  details?: RuntimeInfo[];
+}
+
 export interface Readiness {
   status: "ok" | "degraded";
   postgres: string;

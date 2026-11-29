@@ -124,6 +124,21 @@ export function AgentFormPage() {
 
   const knownRuntimes = runtimes.data?.items ?? [];
   const runtimeUnknown = knownRuntimes.length > 0 && !knownRuntimes.includes(form.runtime.trim());
+  const runtimeDetails = runtimes.data?.details ?? [];
+  const runtimeInfo = runtimeDetails.find((r) => r.name === form.runtime.trim());
+  const suggestedModels = runtimeInfo?.suggested_models ?? [];
+  const usesWebSearch = form.runtime.trim() === "gemini" && splitList(form.tools).includes("web_search");
+
+  /** Picking another runtime also swaps the model when it belongs to the old one. */
+  const changeRuntime = (value: string) => {
+    setForm((f) => {
+      const before = runtimeDetails.find((r) => r.name === f.runtime.trim());
+      const after = runtimeDetails.find((r) => r.name === value.trim());
+      const modelFromOld = !f.model.trim() || f.model === before?.default_model || before?.suggested_models.includes(f.model);
+      const model = after?.default_model && after.name !== before?.name && modelFromOld ? after.default_model : f.model;
+      return { ...f, runtime: value, model };
+    });
+  };
 
   return (
     <>
@@ -174,7 +189,7 @@ export function AgentFormPage() {
           <div className="grid-3">
             <label className="field">
               <span>Runtime</span>
-              <input className="input" list="runtimes" required value={form.runtime} onChange={(e) => set("runtime", e.target.value)} />
+              <input className="input" list="runtimes" required value={form.runtime} onChange={(e) => changeRuntime(e.target.value)} />
               <datalist id="runtimes">
                 {knownRuntimes.map((r) => (
                   <option key={r} value={r} />
@@ -184,7 +199,13 @@ export function AgentFormPage() {
             </label>
             <label className="field">
               <span>Model</span>
-              <input className="input" required value={form.model} onChange={(e) => set("model", e.target.value)} />
+              <input className="input" list="models" required value={form.model} onChange={(e) => set("model", e.target.value)} />
+              <datalist id="models">
+                {suggestedModels.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
+              {suggestedModels.length > 0 && <small className="muted">Suggested for {form.runtime}: {suggestedModels.slice(0, 4).join(", ")}…</small>}
             </label>
             <label className="field">
               <span>Status</span>
@@ -206,6 +227,7 @@ export function AgentFormPage() {
               <span>Tools</span>
               <input className="input" value={form.tools} onChange={(e) => set("tools", e.target.value)} placeholder="web_search, calculator" />
               <small className="muted">Comma separated. Tools not granted here are denied. Click to add:</small>
+              {usesWebSearch && <small className="warn-text">web_search is an OpenAI hosted tool and does not work on gemini. Use an MCP search tool instead.</small>}
               <ToolPicker
                 tools={(registry.data?.items ?? []).filter((t) => t.enabled).map((t) => t.name)}
                 selected={splitList(form.tools)}

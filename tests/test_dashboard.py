@@ -76,4 +76,7 @@ async def test_runtimes_endpoint(client):
     finally:
         app.dependency_overrides.pop(get_runtime_registry, None)
     assert response.status_code == 200
-    assert response.json() == {"items": ["fake"]}
+    assert response.json() == {
+        "items": ["fake"],
+        "details": [{"name": "fake", "default_model": None, "suggested_models": []}],
+    }

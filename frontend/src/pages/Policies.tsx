@@ -173,6 +173,7 @@ function PolicyForm({ initialKind, onDone }: { initialKind: PolicyKind; onDone: 
   const agents = useApi(() => api.listAgents(), []);
   const workflows = useApi(() => api.listWorkflows(), []);
   const tools = useApi(() => api.listTools(), []);
+  const runtimes = useApi(() => api.runtimes(), []);
   const [kind, setKind] = useState<PolicyKind>(initialKind);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -187,7 +188,10 @@ function PolicyForm({ initialKind, onDone }: { initialKind: PolicyKind; onDone: 
 
   const workflowNames = [...new Set((workflows.data?.items ?? []).map((w) => w.name))].sort();
   const toolNames = (tools.data?.items ?? []).map((t) => t.name);
-  const models = [...new Set((agents.data?.items ?? []).map((a) => a.model).filter(Boolean))].sort();
+  const agentModels = [...new Set((agents.data?.items ?? []).map((a) => a.model).filter(Boolean))].sort();
+  const providerPatterns = (runtimes.data?.items ?? []).includes("gemini") ? ["gemini-*"] : [];
+  const runtimeModels = (runtimes.data?.details ?? []).flatMap((r) => r.suggested_models);
+  const models = [...new Set([...providerPatterns, ...agentModels, ...runtimeModels])];
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -296,7 +300,7 @@ function PolicyForm({ initialKind, onDone }: { initialKind: PolicyKind; onDone: 
               required
               value={patterns}
               onChange={(e) => setPatterns(e.target.value)}
-              placeholder={kind === "tools" ? "web_search, mcp:files/write_*" : "gpt-4.1-mini*, gpt-4.1-nano*"}
+              placeholder={kind === "tools" ? "web_search, mcp:files/write_*" : "gemini-*, gpt-4.1-mini*"}
             />
             {suggestions.length > 0 && (
               <span className="chips">

@@ -11,6 +11,7 @@ from app.memory.store import DbMemoryStore
 from app.policy.engine import DbPolicyStore, PolicyEngine
 from app.runtimes import RuntimeRegistry
 from app.runtimes.fake_runtime import FakeAgentRuntime
+from app.runtimes.gemini_runtime import GeminiAgentRuntime
 from app.runtimes.openai_runtime import OpenAIAgentRuntime
 from app.tools.mcp import DbMcpServerStore
 
@@ -23,13 +24,23 @@ def get_runtime_registry() -> RuntimeRegistry:
     if settings.openai_api_key is not None:
         # Settings may come from .env, which the SDK does not read on its own.
         set_default_openai_key(settings.openai_api_key.get_secret_value())
+    shared = dict(
+        mcp_servers=DbMcpServerStore(),
+        allow_stdio_mcp=settings.mcp_allow_stdio,
+        memory=DbMemoryStore(),
+    )
+    gemini_key = settings.gemini_api_key
     runtimes = RuntimeRegistry(
         [
-            OpenAIAgentRuntime(
-                mcp_servers=DbMcpServerStore(),
-                allow_stdio_mcp=settings.mcp_allow_stdio,
-                memory=DbMemoryStore(),
-            )
+            OpenAIAgentRuntime(**shared),
+            # Always listed so the dashboard offers it; without GEMINI_API_KEY
+            # its runs fail with a message saying so.
+            GeminiAgentRuntime(
+                api_key=gemini_key.get_secret_value() if gemini_key else None,
+                base_url=settings.gemini_base_url,
+                default_model=settings.gemini_default_model,
+                **shared,
+            ),
         ]
     )
     if settings.enable_fake_runtime:

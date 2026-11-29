@@ -14,5 +14,16 @@ router = APIRouter(prefix="/runtimes", tags=["runtimes"])
 async def list_runtimes(
     runtimes: Annotated[RuntimeRegistry, Depends(get_runtime_registry)],
 ) -> dict[str, Any]:
-    """Runtime names an agent's ``runtime`` field can use on this server."""
-    return {"items": runtimes.names()}
+    """Runtime names an agent's ``runtime`` field can use on this server, and
+    for each one its default model and suggested models."""
+    return {
+        "items": runtimes.names(),
+        "details": [
+            {
+                "name": rt.name,
+                "default_model": rt.default_model,
+                "suggested_models": list(rt.suggested_models),
+            }
+            for rt in runtimes.all()
+        ],
+    }

@@ -15,7 +15,7 @@ Commands below are for Windows PowerShell. On macOS/Linux use `source .venv/bin/
 ## Run with Docker
 
 ```powershell
-Copy-Item .env.example .env   # optional; add OPENAI_API_KEY when needed
+Copy-Item .env.example .env   # optional; add OPENAI_API_KEY or GEMINI_API_KEY when needed
 docker compose up --build
 ```
 
@@ -57,10 +57,50 @@ Invoke-RestMethod "http://localhost:8000$($run.links.self)"  # status and output
 ```
 
 Use `curl.exe`, not `curl`: in PowerShell `curl` is an alias that buffers the stream.
-For real agents, seed without `--runtime fake` and set `OPENAI_API_KEY`.
+For real agents, seed without `--runtime fake` and set `OPENAI_API_KEY`, or use Gemini
+(next section).
 
 `python scripts\run_sample_workflow.py --workflow research-and-report` runs the same
 workflow in-process, with no server or database, and prints its events.
+
+## Use Google Gemini
+
+Agents with runtime `gemini` run on Google's Gemini models through Gemini's
+OpenAI-compatible API, with the same tools, MCP servers, memory, limits, costs and
+policies as OpenAI agents.
+
+1. Create an API key at https://aistudio.google.com/apikey.
+2. In `.env` set:
+
+   ```
+   GEMINI_API_KEY=your-key
+   GEMINI_DEFAULT_MODEL=gemini-3.8-flash
+   ```
+
+   `GOOGLE_API_KEY` works instead of `GEMINI_API_KEY`. Restart `uvicorn` (or
+   `docker compose up -d --force-recreate api`) after changing `.env`.
+3. Create agents with runtime `gemini` and a Gemini model, in the dashboard (the agent
+   form suggests models for the runtime you pick) or by seeding the samples:
+
+   ```powershell
+   python scripts\seed_samples.py --runtime gemini                      # model gemini-3.8-flash
+   python scripts\seed_samples.py --runtime gemini --model gemini-4-argon
+   ```
+
+4. Optional: add model prices so the Costs page and budgets count Gemini spend:
+
+   ```powershell
+   python scripts\seed_model_prices.py --only gemini
+   ```
+
+   The prices in that script are from late November 2026; check
+   https://ai.google.dev/gemini-api/docs/pricing and edit them on the Costs page when they change.
+
+To keep every agent on Gemini, add a `models` policy that allows `gemini-*`.
+
+Gemini agents cannot use `web_search`, which is an OpenAI hosted tool; runs that grant it
+fail with a message saying so. Give them an MCP search server instead. Without
+`GEMINI_API_KEY`, Gemini runs fail with a message naming the missing key.
 
 ## Dashboard
 

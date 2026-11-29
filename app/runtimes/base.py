@@ -97,6 +97,10 @@ class AgentRuntime(ABC):
 
     #: Value of ``AgentConfig.runtime`` this adapter serves.
     name: str
+    #: Model used when an agent leaves ``model`` empty (None: the adapter's own).
+    default_model: str | None = None
+    #: Model names the dashboard offers for this runtime. Only suggestions.
+    suggested_models: list[str] = []
 
     @abstractmethod
     async def execute(
@@ -129,3 +133,6 @@ class RuntimeRegistry:
 
     def names(self) -> list[str]:
         return sorted(self._runtimes)
+
+    def all(self) -> list[AgentRuntime]:
+        return [self._runtimes[name] for name in self.names()]
