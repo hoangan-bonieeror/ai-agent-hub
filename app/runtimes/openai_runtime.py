@@ -32,6 +32,8 @@ DEFAULT_TOOL_FACTORIES: dict[str, ToolFactory] = {
     "web_search": WebSearchTool,
 }
 
+SUGGESTED_OPENAI_MODELS = ["gpt-4.1-mini", "gpt-4.1", "gpt-4.1-nano"]
+
 
 class UnknownToolError(LookupError):
     pass
@@ -66,6 +68,7 @@ class OpenAIAgentRuntime(AgentRuntime):
         memory: MemoryStore | None = None,
     ) -> None:
         self.default_model = default_model
+        self.suggested_models = list(SUGGESTED_OPENAI_MODELS)
         self.tool_factories = dict(
             DEFAULT_TOOL_FACTORIES if tool_factories is None else tool_factories
         )
@@ -90,7 +93,8 @@ class OpenAIAgentRuntime(AgentRuntime):
             factory = self.tool_factories.get(tool_name)
             if factory is None:
                 raise UnknownToolError(
-                    f"Agent '{config.id}' requests tool '{tool_name}', which is not registered"
+                    f"Agent '{config.id}' requests tool '{tool_name}', which runtime "
+                    f"'{self.name}' does not provide"
                 )
             tools.append(factory())
         return Agent(

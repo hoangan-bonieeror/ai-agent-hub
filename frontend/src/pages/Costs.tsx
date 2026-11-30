@@ -239,7 +239,7 @@ function Prices({ prices, error, reload }: { prices?: ModelPrice[]; error?: Erro
       <form className="price-form" onSubmit={submit}>
         <label className="field">
           <span>Model</span>
-          <input className="input mono" required value={model} onChange={(e) => setModel(e.target.value)} placeholder="gpt-4.1-mini*" />
+          <input className="input mono" required value={model} onChange={(e) => setModel(e.target.value)} placeholder="gemini-3.8-flash" />
         </label>
         <label className="field">
           <span>Input $ / 1M tokens</span>

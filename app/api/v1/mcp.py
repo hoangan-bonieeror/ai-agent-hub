@@ -29,7 +29,7 @@ router = APIRouter(tags=["tools"])
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 BUILTIN_TOOL_DESCRIPTIONS = {
-    "web_search": "Search the web (OpenAI hosted tool).",
+    "web_search": "Search the web (OpenAI hosted tool; not available on runtime gemini).",
     "memory": "memory_search and memory_save: the agent's own and shared notes from earlier runs.",
 }
 
