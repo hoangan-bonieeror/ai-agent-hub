@@ -133,6 +133,9 @@ export interface RunSummary {
   status: RunStatus;
   error: string | null;
   requested_by: string | null;
+  /** One line of the run's input and of its answer, to tell runs apart. */
+  input_preview?: string | null;
+  output_preview?: string | null;
   created_at: string;
   started_at: string | null;
   completed_at: string | null;

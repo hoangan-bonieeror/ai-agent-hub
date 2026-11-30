@@ -42,6 +42,44 @@ def run_links(run_id: str) -> dict[str, str]:
     return {"self": f"/api/v1/runs/{run_id}", "events": f"/api/v1/runs/{run_id}/events"}
 
 
+PREVIEW_CHARS = 160
+#: Keys whose value is the main text of an input or output, in order of preference.
+TEXT_KEYS = ("result", "summary", "answer", "output", "text", "request", "topic", "prompt", "task")
+
+
+def main_text(value: Any) -> str | None:
+    """The text a person would call "the answer" (or "the question") in a
+    run's output (or input): a plain string, or the first well-known text
+    field of an object."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        for key in TEXT_KEYS:
+            if isinstance(value.get(key), str) and value[key].strip():
+                return value[key]
+        strings = [v for v in value.values() if isinstance(v, str) and v.strip()]
+        if strings:
+            return strings[0]
+    return None
+
+
+def preview(value: Any, limit: int = PREVIEW_CHARS) -> str | None:
+    """One line of plain text, so runs can be told apart in a list."""
+    text = main_text(value)
+    if text is None:
+        if value in (None, {}, []):
+            return None
+        text = json.dumps(value, default=str)
+    # Drop markdown markers and collapse whitespace.
+    line = " ".join(
+        part.strip().lstrip("#>*-| ").strip()
+        for part in text.splitlines()
+        if part.strip().strip("-*_=|: ")
+    )
+    line = " ".join(line.replace("**", "").replace("__", "").replace("`", "").split())
+    return line if len(line) <= limit else line[: limit - 1].rstrip() + "…"
+
+
 # --- views of an in-memory run (returned by POST /workflows/{id}/run) ------------
 
 
@@ -199,6 +237,8 @@ async def list_runs(
                 "status": run.status,
                 "error": run.error,
                 "requested_by": run.requested_by,
+                "input_preview": preview(run.input),
+                "output_preview": preview(run.output),
                 "created_at": run.created_at,
                 "started_at": run.started_at,
                 "completed_at": run.completed_at,

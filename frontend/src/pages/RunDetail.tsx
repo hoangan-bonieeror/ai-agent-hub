@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Execution, HubEvent, RunDetail, RunTask, WorkflowStep } from "../api/types";
 import { DagView } from "../components/DagView";
+import { OutputView } from "../components/Output";
 import { Card, ErrorBox, JsonBlock, Loading, PageHeader, Stat, StatusBadge } from "../components/ui";
 import { useApi } from "../hooks/useApi";
 import { useRunEvents } from "../hooks/useRunEvents";
@@ -108,6 +109,19 @@ export function RunDetailPage() {
         />
       </div>
 
+      <Card title="Result" className="result-card">
+        <OutputView
+          value={r.output}
+          empty={live ? "Not finished yet. The answer shows here when the last step is done." : r.status === "failed" ? "No result: the run failed (see the error above)." : "No output"}
+          fileName={`${r.workflow.name}-${shortId(r.run_id)}`}
+          maxHeight={640}
+        />
+      </Card>
+
+      <Card title="Input">
+        <JsonBlock value={r.input} empty="No input" maxHeight={240} />
+      </Card>
+
       <Card
         title="Progress"
         actions={
@@ -124,17 +138,9 @@ export function RunDetailPage() {
             </span>
           ))}
         </div>
-        {task ? <TaskPanel key={task.task_id} task={task} /> : <p className="muted small">Click a step to see its output, attempts and logs.</p>}
+        {task ? <TaskPanel key={task.task_id} task={task} /> : <p className="muted small">Click a step to see what that agent wrote, its attempts and logs.</p>}
       </Card>
 
-      <div className="grid-2">
-        <Card title="Output">
-          <JsonBlock value={r.output} empty={live ? "Not finished yet" : "No output"} maxHeight={420} />
-        </Card>
-        <Card title="Input">
-          <JsonBlock value={r.input} empty="No input" maxHeight={420} />
-        </Card>
-      </div>
 
       {stream.events.length > 0 && <EventLog events={stream.events} />}
     </>
@@ -224,8 +230,8 @@ function TaskPanel({ task }: { task: RunTask }) {
           <JsonBlock value={execution.logs.length ? execution.logs : null} empty="No log entries" maxHeight={300} />
         </details>
       )}
-      <h4>Output</h4>
-      <JsonBlock value={task.output} empty={task.status === "running" ? "Running…" : "No output"} maxHeight={360} />
+      <h4>Output of {task.step_id}</h4>
+      <OutputView value={task.output} empty={task.status === "running" ? "Running…" : "No output"} fileName={task.step_id} maxHeight={480} />
     </div>
   );
 }

@@ -11,6 +11,7 @@ export function RunsTable({ runs, showWorkflow = true }: { runs: RunSummary[]; s
           <tr>
             <th>Run</th>
             {showWorkflow && <th>Workflow</th>}
+            <th>Request and result</th>
             <th>Status</th>
             <th>Started</th>
             <th>Duration</th>
@@ -32,6 +33,14 @@ export function RunsTable({ runs, showWorkflow = true }: { runs: RunSummary[]; s
                   <span className="muted small">v{r.workflow.version}</span>
                 </td>
               )}
+              <td className="run-preview">
+                {r.input_preview && <div className="clip" title={r.input_preview}>{r.input_preview}</div>}
+                {r.output_preview ? (
+                  <div className="small muted clip" title={r.output_preview}>→ {r.output_preview}</div>
+                ) : (
+                  !r.input_preview && <span className="muted">—</span>
+                )}
+              </td>
               <td>
                 <StatusBadge status={r.status} />
                 {r.error && <div className="small error-text clip" title={r.error}>{r.error}</div>}

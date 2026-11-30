@@ -212,6 +212,8 @@ async def test_list_runs_and_workflows(client, runtime):
 
     runs = (await client.get("/api/v1/runs", params={"workflow": "research-and-report"})).json()
     assert len(runs["items"]) == 1 and runs["items"][0]["status"] == "succeeded"
+    assert runs["items"][0]["input_preview"] == "x"
+    assert runs["items"][0]["output_preview"]
     assert (await client.get("/api/v1/runs", params={"status": "failed"})).json()["items"] == []
 
     listed = (await client.get("/api/v1/workflows")).json()["items"]
